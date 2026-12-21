@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>PulseAdvisor v4.1 — Copiloto Defensivo & Arena de Competição</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface2: #1e293b;
+      --border: #263348;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 84px;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, select {
+      font-family: inherit; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 14px;
+    }
+    input:focus, select:focus { outline: 2px solid var(--blue); border-color: transparent; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand img { width: 34px; height: 34px; }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3);
+    }
+    .status-pill.offline { background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+
+    /* Search */
+    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 420px; }
+    .search-wrap input { width: 100%; padding-left: 34px; background: var(--surface); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+    .search-dropdown {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65); max-height: 340px; overflow-y: auto; z-index: 60; display: none;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item {
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(38,51,72,0.5); cursor: pointer;
+    }
+    .search-item:hover { background: var(--surface2); }
+
+    /* Profile Switcher */
+    .profile-bar {
+      max-width: 1280px; margin: 12px auto 0; padding: 0 16px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .profile-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .profile-btn {
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); transition: 0.15s;
+    }
+    .profile-btn.active { background: var(--blue-bg); color: var(--blue); border-color: var(--blue); }
+
+    /* Desktop Tabs */
+    .desktop-nav {
+      max-width: 1280px; margin: 14px auto 0; padding: 0 16px;
+      display: flex; gap: 6px; border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 10px 14px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+      border-bottom: 2px solid transparent; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .nav-tab.active { color: var(--text); border-bottom-color: var(--green); }
+    .nav-tab:hover { color: var(--text); }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(17, 24, 39, 0.98); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 6px 2px env(safe-area-inset-bottom, 6px);
+      grid-template-columns: repeat(8, 1fr);
+    }
+    .mobile-nav button {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 9.5px; font-weight: 700; color: var(--muted); padding: 5px 1px;
+    }
+    .mobile-nav button.active { color: var(--green); }
+    .mobile-nav .ico { font-size: 16px; }
+
+    /* Container */
+    .container { max-width: 1280px; margin: 14px auto; padding: 0 16px; }
+
+    /* Macro Banner */
+    .macro-banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 16px; cursor: pointer;
+    }
+    .macro-banner.CEU_LIMPO { border-left: 4px solid var(--green); }
+    .macro-banner.NUVENS { border-left: 4px solid var(--amber); }
+    .macro-banner.TEMPESTADE { border-left: 4px solid var(--red); background: rgba(239, 68, 68, 0.08); }
+    .macro-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .macro-metrics { display: flex; flex-wrap: wrap; gap: 7px; font-size: 12px; }
+    .chip {
+      padding: 4px 9px; border-radius: 8px; background: var(--surface2);
+      border: 1px solid var(--border); font-size: 12px; color: var(--text);
+    }
+    .macro-details { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    .macro-details.open { display: block; }
+
+    /* Subcategory Filter Pills */
+    .subcat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; justify-content: space-between; }
+    .subcat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .subcat-btn {
+      padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .subcat-btn.active { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.45); }
+
+    /* Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #3b5274; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ticker { font-weight: 800; font-size: 16px; }
+    .asset-name { font-size: 12.5px; color: var(--muted); }
+    .price-block { text-align: right; }
+    .price { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .chg { font-size: 12.5px; font-weight: 700; }
+    .chg.up { color: var(--green); }
+    .chg.down { color: var(--red); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue); }
+    .badge.gray { background: var(--surface2); color: var(--muted); }
+
+    .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); padding-top: 8px; border-top: 1px solid rgba(38,51,72,0.55); }
+    .skeleton { opacity: 0.55; animation: pulse 1.3s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(6px);
+      z-index: 100; display: none; justify-content: center; align-items: flex-start;
+      overflow-y: auto; padding: 18px 12px 48px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 960px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: #0f172a;
+    }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+
+    .verdict-box {
+      padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .verdict-box.green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.4); }
+    .verdict-box.amber { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.4); }
+    .verdict-box.red { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.4); }
+
+    .chart-box { background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .tf-btn { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--surface2); }
+    .tf-btn.active { background: var(--blue); color: #082f49; }
+    canvas#priceChart, canvas#compChart { width: 100%; height: 260px; display: block; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+    .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .subtab { padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .subtab.active { background: var(--surface2); color: var(--text); }
+
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .stat-card { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat-label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .help-q {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 50%; background: var(--surface2);
+      color: var(--blue); font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Portfolio & Competition */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .portfolio-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .alert-box {
+      padding: 12px 14px; border-radius: 12px; font-size: 13px;
+      border: 1px solid var(--border); background: #0f172a; margin-bottom: 10px;
+    }
+    .alert-box.warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
+    .alert-box.danger { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); }
+    .alert-box.ok { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.08); }
+
+    /* Competition Engine Cards */
+    .engine-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .engine-card.user-card { border: 2px solid var(--blue); background: rgba(56, 189, 248, 0.04); }
+    .engine-card.leader-card { border-color: var(--green); }
+    .progress-track { width: 100%; height: 9px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); border-radius: 999px; transition: width 0.3s; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: var(--text); border: 1px solid var(--blue);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 200;
+      max-width: 92vw; box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 820px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: grid; }
+      .brand h1 { font-size: 16px; }
+      .search-wrap { order: 3; max-width: none; width: 100%; }
+      .modal-body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchMainTab('home')">
+        <img src="/icon.svg" alt="PulseAdvisor" />
+        <div>
+          <h1>PulseAdvisor</h1>
+          <small>Copiloto Defensivo & Arena €500 → €5.000</small>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="globalSearch" type="text" placeholder="Pesquisar qualquer ativo no mundo (ex: TSLA, EDP, BTC, Ouro)..." autocomplete="off" />
+        <div id="searchDropdown" class="search-dropdown"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="serverBadge" class="status-pill" onclick="showMobileAccessInfo()">🟢 A ligar...</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-PROFILE STRATEGY SELECTOR -->
+  <section class="profile-bar">
+    <div class="profile-pills" id="profileSelector">
+      <button class="profile-btn" data-profile="capital_seguro">🛡️ Capital Seguro</button>
+      <button class="profile-btn active" data-profile="longo_prazo">🏛️ Longo Prazo (Buffett/Dalio)</button>
+      <button class="profile-btn" data-profile="momentum">⚡ Momentum Defensivo (Weinstein)</button>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="refreshCurrentTab()">🔄 Atualizar Reais</button>
+  </section>
+
+  <!-- DESKTOP TABS -->
+  <nav class="desktop-nav" id="desktopNav">
+    <button class="nav-tab active" data-tab="home">🏠 Melhores Agora</button>
+    <button class="nav-tab" data-tab="acoes">📈 Ações</button>
+    <button class="nav-tab" data-tab="obrigacoes">🏛️ Obrigações</button>
+    <button class="nav-tab" data-tab="cripto">₿ Criptomoedas</button>
+    <button class="nav-tab" data-tab="outros">🌍 Outros</button>
+    <button class="nav-tab" data-tab="meus_ativos">💼 Meus Ativos</button>
+    <button class="nav-tab" data-tab="competicao">🏆 Competição (€500→€5k)</button>
+    <button class="nav-tab" data-tab="alertas">🔔 Alertas 24/7</button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <!-- LAYER 1: MACRO CLIMATE BANNER -->
+    <section id="macroBanner" class="macro-banner NUVENS" onclick="toggleMacroDetails()">
+      <div class="macro-top">
+        <div>
+          <strong id="macroTitle" style="font-size:15px;">⏳ A carregar Clima Macro Global (S&P 500, BTC, VIX, BCE)...</strong>
+          <div id="macroAdvice" style="font-size:12.5px;color:var(--muted);margin-top:2px;">Camada 1 de Proteção: analisa a saúde global antes de aprovar compras.</div>
+        </div>
+        <div class="macro-metrics" id="macroChips"></div>
+      </div>
+      <div id="macroDetails" class="macro-details"></div>
+    </section>
+
+    <!-- HOME VIEW: ONLY TOP RECOMMENDED OPPORTUNITIES RIGHT NOW -->
+    <section id="homeView"></section>
+
+    <!-- CATEGORY MARKET LIST VIEW -->
+    <section id="marketView" style="display:none;">
+      <div id="subcatBar" class="subcat-bar"></div>
+      <div id="assetGrid" class="grid"></div>
+    </section>
+
+    <!-- MY ASSETS VIEW -->
+    <section id="portfolioView" style="display:none;"></section>
+
+    <!-- COMPETITION VIEW (€500 -> €5,000) -->
+    <section id="competitionView" style="display:none;"></section>
+
+    <!-- ALERTS 24/7 VIEW -->
+    <section id="alertsView" style="display:none;"></section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="active" data-tab="home"><span class="ico">🏠</span><span>Top Hoje</span></button>
+    <button data-tab="acoes"><span class="ico">📈</span><span>Ações</span></button>
+    <button data-tab="obrigacoes"><span class="ico">🏛️</span><span>Obrig.</span></button>
+    <button data-tab="cripto"><span class="ico">₿</span><span>Cripto</span></button>
+    <button data-tab="outros"><span class="ico">🌍</span><span>Outros</span></button>
+    <button data-tab="meus_ativos"><span class="ico">💼</span><span>Ativos</span></button>
+    <button data-tab="competicao"><span class="ico">🏆</span><span>Arena</span></button>
+    <button data-tab="alertas"><span class="ico">🔔</span><span>Alertas</span></button>
+  </nav>
+
+  <!-- ASSET DETAIL MODAL -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 id="mTitle" style="font-size:20px;">--</h2>
+            <span id="mQualityBadge" class="badge green">--</span>
+          </div>
+          <div id="mSub" style="font-size:12.5px;color:var(--muted);margin-top:2px;">--</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="openCompBuyFromModal()">🏆 Comprar na Competição</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddHoldingFromModal()">+ Meus Ativos</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕ Fechar</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ADD HOLDING MODAL -->
+  <div id="addModal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 style="font-size:17px;">💼 Adicionar aos Meus Ativos</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeAddModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12.5px;color:var(--muted);">Ticker / Símbolo (ex: AAPL, EDP.LS, BTC, VWCE.DE)
+          <input id="hSymbol" style="width:100%;margin-top:4px;" placeholder="Ex: AAPL" />
+        </label>
+        <label style="font-size:12.5px;color:var(--muted);">Nome do Ativo
+          <input id="hName" style="width:100%;margin-top:4px;" placeholder="Ex: Apple Inc." />
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label style="font-size:12.5px;color:var(--muted);">Categoria
+            <select id="hCategory" style="width:100%;margin-top:4px;">
+              <option value="acoes">Ações</option>
+              <option value="obrigacoes">Obrigações</option>
+              <option value="cripto">Criptomoedas</option>
+              <option value="outros">Outros</option>
+            </select>
+          </label>
+          <label style="font-size:12.5px;color:var(--muted);">Moeda do Preço
+            <select id="hCurrency" style="width:100%;margin-top:4px;">
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CHF">CHF</option>
+              <option value="DKK">DKK</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label style="font-size:12.5px;color:var(--muted);">Quantidade
+            <input id="hQty" type="number" step="any" style="width:100%;margin-top:4px;" placeholder="Ex: 10" />
+          </label>
+          <label style="font-size:12.5px;color:var(--muted);">Preço Médio de Compra
+            <input id="hAvg" type="number" step="any" style="width:100%;margin-top:4px;" placeholder="Ex: 150.00" />
+          </label>
+        </div>
+        <label style="font-size:12.5px;color:var(--muted);">Data de Compra (para cálculo fiscal > 365 dias)
+          <input id="hDate" type="date" style="width:100%;margin-top:4px;" />
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="btn btn-secondary" onclick="closeAddModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveNewHolding()">Guardar na Carteira</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETITION BUY MODAL -->
+  <div id="compBuyModal" class="modal-backdrop" onclick="if(event.target===this) closeCompBuyModal()">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 style="font-size:17px;">🏆 Investir na Competição (€500 → €5.000)</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeCompBuyModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;color:var(--muted);">
+          Compra fictícia a <strong>preço real de mercado</strong> na tua conta da Competição (O Meu Motor + Intuição).
+        </div>
+        <label style="font-size:12.5px;color:var(--muted);">Símbolo do Ativo (ex: NVDA, BTC, EDP.LS, GC=F, VWCE.DE)
+          <input id="cbSymbol" style="width:100%;margin-top:4px;" placeholder="Ex: BTC" />
+        </label>
+        <label style="font-size:12.5px;color:var(--muted);">Valor a Investir em Euros (€)
+          <input id="cbAmount" type="number" step="1" min="5" value="100" style="width:100%;margin-top:4px;" />
+        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cbAmount').value=50">€50</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cbAmount').value=100">€100</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cbAmount').value=250">€250</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cbAmount').value=500">Tudo (€500)</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="btn btn-secondary" onclick="closeCompBuyModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="executeCompBuy()">Confirmar Compra Real</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+const STATE = {
+  tab: 'home',
+  selectedSubcat: 'Todos',
+  portfolioSubTab: 'todos',
+  profile: 'longo_prazo',
+  catalog: [],
+  assetCache: {},
+  macro: null,
+  health: null,
+  fxRates: { USD: 1.08, GBP: 0.85, CHF: 0.94, DKK: 7.46 },
+  currentModalSymbol: null,
+  currentModalSubtab: 'defesa',
+  currentTimeframe: '1Y',
+  compData: null,
+  store: {
+    holdings: [],
+    trackRecord: [],
+    settings: { taxRate: 28, feePct: 0.25, cryptoExempt365: true, profile: 'longo_prazo' }
+  }
+};
+
+const GLOSSARY = {
+  rsi: 'RSI (0 a 100): Mede se um ativo subiu depressa demais (>70, esticado) ou caiu demais (<30, descontado).',
+  atr: 'Stop Móvel (ATR): Limite de proteção automático que se adapta à oscilação normal do ativo para travar quedas fortes sem vender em pequenas oscilações.',
+  sma200: 'Média de 200 Dias: Separa mercados saudáveis (preço acima) de mercados em tendência de queda (preço abaixo).',
+  rr: 'Rácio Risco/Retorno (R:R): Compara o ganho esperado até ao alvo com o risco máximo até ao Stop. Só aprovamos acima de 2 para 1.',
+  pe: 'P/E (Preço/Lucro): Quantos anos de lucro da empresa estás a pagar. Buffett prefere empresas sólidas abaixo de 22-25x.',
+  roe: 'ROE: Eficiência da empresa a gerar lucro sobre o capital. Acima de 15% é excelente.'
+};
+
+function showToast(msg, ms = 3800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function explain(k) { showToast('💡 ' + (GLOSSARY[k] || k), 5500); }
+
+function fmtPrice(val, currency = 'USD') {
+  if (val == null || Number.isNaN(Number(val))) return '--';
+  const n = Number(val);
+  if (currency === '%') return n.toFixed(2) + '%';
+  const symMap = { EUR: '€', USD: '$', GBP: '£', CHF: 'CHF ', DKK: 'kr ' };
+  const sym = symMap[currency] || (currency + ' ');
+  const dec = Math.abs(n) < 10 ? 3 : 2;
+  return sym + n.toLocaleString('pt-PT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function toEur(amount, currency) {
+  const v = Number(amount || 0);
+  if (!currency || currency === 'EUR' || currency === '%') return v;
+  const r = STATE.fxRates?.[currency];
+  return r && r > 0 ? v / r : v * 0.92;
+}
+
+// ============================================================
+// MOTOR DE VEREDICTO (PRESERVADO INTACTO)
+// ============================================================
+function computeVerdict(payload) {
+  const { asset, analysis } = payload;
+  const m = analysis.masters;
+  const macro = STATE.macro || { status: 'NUVENS', blockStrongBuy: false };
+  const profile = STATE.profile;
+
+  let score = 50;
+  if (profile === 'capital_seguro') score = m.dalio.score * 0.45 + m.buffett.score * 0.35 + m.marks.score * 0.20;
+  else if (profile === 'longo_prazo') score = m.buffett.score * 0.45 + m.marks.score * 0.25 + m.dalio.score * 0.20 + m.weinstein.score * 0.10;
+  else score = m.weinstein.score * 0.45 + m.dalio.score * 0.25 + m.marks.score * 0.15 + m.buffett.score * 0.15;
+  score = Math.round(score);
+
+  if (profile === 'capital_seguro' && (asset.category === 'cripto' || analysis.indicators.atrPct > 2.4)) {
+    return { score, label: '🛡️ Fora do Perfil Seguro', color: 'amber', action: 'EVITAR NO PERFIL SEGURO', explanation: 'Oscilação demasiado elevada para o bolso de Capital Seguro.' };
+  }
+  if (analysis.earlyTopWarning.active) {
+    return { score, label: `🟠 Proteger Lucros (${analysis.earlyTopWarning.suggestedTrimPct}%)`, color: 'amber', action: 'SAÍDA PARCIAL', explanation: `Camada 2 ativa: sinais de sobreaquecimento perto de máximos. Realiza ${analysis.earlyTopWarning.suggestedTrimPct}% do lucro e aperta o Stop Móvel.` };
+  }
+  if (analysis.indicators.stage === 4 && profile === 'momentum') {
+    return { score: Math.min(score, 32), label: '🔴 Em Queda — Proteger / Evitar', color: 'red', action: 'VENDER / EVITAR', explanation: 'Ativo abaixo da média de 200 dias (Estágio 4 de Weinstein).' };
+  }
+  if (score >= 68) {
+    if (macro.blockStrongBuy && asset.category !== 'obrigacoes' && asset.symbol !== 'GC=F') {
+      return { score, label: '⛅ Bloqueado pela Tempestade', color: 'amber', action: 'AGUARDAR CLIMA', explanation: 'Ativo sólido, mas a Camada 1 (Tempestade Global) bloqueou compras fortes para proteger o teu capital.' };
+    }
+    if (analysis.defensePlan.riskReward < 2.0 && asset.category !== 'obrigacoes') {
+      return { score, label: '🟡 Aguardar Melhor Ponto', color: 'amber', action: 'AGUARDAR', explanation: `Rácio Risco/Retorno atual (${analysis.defensePlan.riskReward}x) abaixo do mínimo defensivo de 2.0x.` };
+    }
+    return { score, label: '🟢 Compra Aprovada (Com Stop)', color: 'green', action: 'COMPRA APROVADA', explanation: `Confluência positiva (${score}/100), clima favorável e Stop Móvel pronto em ${fmtPrice(analysis.defensePlan.stopATR, asset.currency)}.` };
+  }
+  if (score >= 52) {
+    return { score, label: '🟡 Manter / Acumular Devagar', color: 'amber', action: 'MANTER', explanation: 'Quem já possui pode manter com o Stop Móvel ativo; quem quer entrar pode aguardar recuo saudável.' };
+  }
+  return { score, label: '🔴 Cautela / Evitar Entrada', color: 'red', action: 'EVITAR', explanation: 'Relação risco/retorno desfavorável neste momento.' };
+}
+
+// ============================================================
+// INICIALIZAÇÃO & NAVEGAÇÃO
+// ============================================================
+async function init() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  setupNavListeners();
+  setupSearch();
+  await Promise.allSettled([loadHealth(), loadPortfolioStore(), loadCatalog(), loadMacro()]);
+  renderCurrentTab();
+}
+
+async function loadHealth() {
+  const badge = document.getElementById('serverBadge');
+  try {
+    const r = await fetch('/api/health');
+    const j = await r.json();
+    if (j.ok) {
+      STATE.health = j;
+      if (j.fxRates) STATE.fxRates = j.fxRates;
+      badge.className = 'status-pill';
+      badge.textContent = `🟢 Dados Reais · 📱 ${j.localIp}:${j.port}`;
+      return;
+    }
+  } catch {}
+  badge.className = 'status-pill offline';
+  badge.textContent = '🟠 Modo Offline';
+}
+
+function showMobileAccessInfo() {
+  if (!STATE.health) return showToast('Servidor local não detetado.');
+  showToast(`📱 Abre no telemóvel (mesmo Wi-Fi): http://${STATE.health.localIp}:${STATE.health.port}`, 6000);
+}
+
+async function loadCatalog() {
+  try {
+    const r = await fetch('/api/catalog');
+    const j = await r.json();
+    if (j.ok) STATE.catalog = j.items;
+  } catch {}
+}
+
+async function loadPortfolioStore() {
+  try {
+    const r = await fetch('/api/portfolio');
+    const j = await r.json();
+    if (j.ok && j.store) {
+      STATE.store = j.store;
+      if (j.store.settings?.profile) setProfileUI(j.store.settings.profile);
+      localStorage.setItem('pulseadvisor_store_v3', JSON.stringify(STATE.store));
+      return;
+    }
+  } catch {}
+  try {
+    const s = localStorage.getItem('pulseadvisor_store_v3');
+    if (s) STATE.store = JSON.parse(s);
+  } catch {}
+}
+
+async function persistStore() {
+  localStorage.setItem('pulseadvisor_store_v3', JSON.stringify(STATE.store));
+  try {
+    await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ store: STATE.store }) });
+  } catch {}
+}
+
+async function loadMacro() {
+  try {
+    const r = await fetch('/api/macro');
+    const j = await r.json();
+    if (j.ok && j.macro) {
+      STATE.macro = j.macro;
+      if (j.macro.fxRates) STATE.fxRates = j.macro.fxRates;
+      renderMacroBanner();
+    }
+  } catch {}
+}
+
+function renderMacroBanner() {
+  const m = STATE.macro;
+  if (!m) return;
+  const banner = document.getElementById('macroBanner');
+  banner.className = `macro-banner ${m.status}`;
+  document.getElementById('macroTitle').textContent = `Camada 1 — Clima Global: ${m.label}`;
+  document.getElementById('macroAdvice').textContent = m.advice;
+  const chips = [];
+  if (m.sp500) chips.push(`<span class="chip">S&P 500: ${m.sp500.aboveSMA200 ? '🟢' : '🔴'} ${m.sp500.diffPct > 0 ? '+' : ''}${m.sp500.diffPct}% vs SMA200</span>`);
+  if (m.btc) chips.push(`<span class="chip">BTC: ${m.btc.aboveSMA200 ? '🟢' : '🔴'} ${m.btc.diffPct > 0 ? '+' : ''}${m.btc.diffPct}%</span>`);
+  if (m.vix) chips.push(`<span class="chip">VIX: ${m.vix.value}</span>`);
+  if (m.fearGreed) chips.push(`<span class="chip">Medo/Ganância: ${m.fearGreed.value}/100</span>`);
+  if (m.ecbRate != null) chips.push(`<span class="chip">Taxa BCE: ${m.ecbRate}%</span>`);
+  document.getElementById('macroChips').innerHTML = chips.join('');
+  document.getElementById('macroDetails').innerHTML = `
+    <ul style="padding-left:18px;margin-bottom:6px;">${(m.reasons || []).map((r) => `<li>${r}</li>`).join('')}</ul>
+    <div style="font-size:11.5px;">Atualizado: ${new Date(m.updatedAt).toLocaleTimeString('pt-PT')}</div>
+  `;
+}
+function toggleMacroDetails() { document.getElementById('macroDetails').classList.toggle('open'); }
+
+function switchMainTab(tab) {
+  STATE.tab = tab;
+  STATE.selectedSubcat = 'Todos';
+  document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  renderCurrentTab();
+}
+
+function setupNavListeners() {
+  document.querySelectorAll('[data-tab]').forEach((btn) => btn.addEventListener('click', () => switchMainTab(btn.dataset.tab)));
+  document.querySelectorAll('[data-profile]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setProfileUI(btn.dataset.profile);
+      STATE.store.settings.profile = btn.dataset.profile;
+      persistStore();
+      renderCurrentTab();
+      if (STATE.currentModalSymbol && STATE.assetCache[STATE.currentModalSymbol]) renderModalContent(STATE.assetCache[STATE.currentModalSymbol]);
+    });
+  });
+}
+function setProfileUI(profile) {
+  STATE.profile = profile;
+  document.querySelectorAll('[data-profile]').forEach((b) => b.classList.toggle('active', b.dataset.profile === profile));
+}
+
+// Universal Search (finds ANY stock, ETF, bond, or crypto worldwide!)
+function setupSearch() {
+  const input = document.getElementById('globalSearch');
+  const drop = document.getElementById('searchDropdown');
+  let timer = null;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (!q) { drop.classList.remove('open'); return; }
+    timer = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const j = await r.json();
+        const items = j.results || [];
+        drop.innerHTML = items.length ? items.map((it) => `
+          <div class="search-item" onclick="openDynamicAsset('${it.symbol.replace(/'/g, '')}', '${(it.name || it.symbol).replace(/'/g, '')}', '${it.category}')">
+            <div>
+              <strong>${it.symbol}</strong> <span style="font-size:12px;color:var(--muted);">· ${it.market}</span>
+              <div class="asset-name">${it.name}</div>
+            </div>
+            <span class="badge gray">${it.category}</span>
+          </div>
+        `).join('') : `<div class="search-item" onclick="openDynamicAsset('${q.toUpperCase()}', '${q.toUpperCase()}', 'acoes')">
+          <div><strong>${q.toUpperCase()}</strong><div class="asset-name">Pesquisar diretamente nas bolsas globais</div></div>
+          <span class="badge blue">Abrir</span>
+        </div>`;
+        drop.classList.add('open');
+      } catch {}
+    }, 300);
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) drop.classList.remove('open'); });
+}
+
+async function openDynamicAsset(symbol, name, category) {
+  document.getElementById('searchDropdown').classList.remove('open');
+  document.getElementById('globalSearch').value = '';
+  showToast(`⏳ A carregar 5 anos de dados reais para ${symbol}...`, 3000);
+  const data = await fetchAssetData(symbol, category, name, false);
+  if (data && data.ok) openDetailModal(symbol);
+  else showToast(`❌ ${data?.error || 'Não foi possível obter dados reais para ' + symbol}`, 5000);
+}
+
+async function fetchAssetData(symbol, category = 'acoes', name = '', force = false) {
+  const key = symbol.toUpperCase();
+  if (!force && STATE.assetCache[key]) return STATE.assetCache[key];
+  try {
+    const r = await fetch(`/api/asset/${encodeURIComponent(key)}?category=${encodeURIComponent(category)}&name=${encodeURIComponent(name)}${force ? '&force=1' : ''}`);
+    const j = await r.json();
+    if (j.ok) STATE.assetCache[key] = j;
+    return j;
+  } catch (err) { return { ok: false, error: err.message }; }
+}
+
+function hideAllMainViews() {
+  document.getElementById('homeView').style.display = 'none';
+  document.getElementById('marketView').style.display = 'none';
+  document.getElementById('portfolioView').style.display = 'none';
+  document.getElementById('competitionView').style.display = 'none';
+  document.getElementById('alertsView').style.display = 'none';
+}
+
+async function renderCurrentTab(force = false) {
+  hideAllMainViews();
+  if (STATE.tab === 'home') {
+    document.getElementById('homeView').style.display = 'block';
+    await renderHomeView(force);
+    return;
+  }
+  if (STATE.tab === 'meus_ativos') {
+    document.getElementById('portfolioView').style.display = 'block';
+    await renderPortfolioView(force);
+    return;
+  }
+  if (STATE.tab === 'alertas') {
+    document.getElementById('alertsView').style.display = 'block';
+    await renderAlertsView();
+    return;
+  }
+  if (STATE.tab === 'competicao') {
+    document.getElementById('competitionView').style.display = 'block';
+    await renderCompetitionView(force);
+    return;
+  }
+  document.getElementById('marketView').style.display = 'block';
+  await renderCategoryMarketView(force);
+}
+
+function refreshCurrentTab() {
+  showToast('🔄 A atualizar cotações reais e motores...');
+  loadMacro();
+  renderCurrentTab(true);
+}
+
+// ============================================================
+// 1. HOME PAGE: SOMENTE OS ATIVOS MAIS ACONSELHADOS NO MOMENTO
+// ============================================================
+async function renderHomeView(force = false) {
+  const home = document.getElementById('homeView');
+  home.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:20px;">🏠 Radar de Oportunidades — Mais Aconselhados Agora</h2>
+        <div style="font-size:12.5px;color:var(--muted);">A varrer Ações, Obrigações, Criptomoedas e Matérias-Primas em tempo real para filtrar apenas os melhores sinais.</div>
+      </div>
+      <span class="badge blue">⏳ A analisar mercado...</span>
+    </div>
+    <div class="grid">
+      ${[1,2,3,4,5,6].map(() => `<div class="card skeleton"><div class="ticker">A analisar...</div><div class="asset-name">A calcular 5 anos de histórico real</div></div>`).join('')}
+    </div>
+  `;
+
+  try {
+    const r = await fetch(`/api/top-opportunities${force ? '?force=1' : ''}`);
+    const j = await r.json();
+    if (!j.ok) throw new Error('Falha ao analisar oportunidades');
+
+    (j.topPicks || []).forEach((item) => { STATE.assetCache[item.asset.symbol.toUpperCase()] = item; });
+
+    // Re-rank dynamically using user's currently selected profile!
+    const rankedForProfile = (j.topPicks || [])
+      .map((item) => ({ item, verdict: computeVerdict(item) }))
+      .sort((a, b) => b.verdict.score - a.verdict.score);
+
+    home.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:20px;">🏠 Melhores Oportunidades do Momento (${profileLabel(STATE.profile)})</h2>
+          <div style="font-size:12.5px;color:var(--muted);">Selecionados automaticamente entre <strong>${j.scannedCount} ativos globais</strong> monitorizados (e podes pesquisar qualquer outro ativo do mundo na barra acima).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="switchMainTab('competicao')">🏆 Ir para Competição €500→€5k</button>
+          <button class="btn btn-primary btn-sm" onclick="switchMainTab('acoes')">Explorar Todas as Categorias →</button>
+        </div>
+      </div>
+
+      ${STATE.macro?.blockStrongBuy ? `
+        <div class="alert-box warn">
+          <strong>⛅ Filtro Defensivo Ativo:</strong> Como o Clima Global está em <strong>${STATE.macro.label}</strong>, a página inicial destaca os ativos mais resilientes e bloqueia entradas arriscadas até o mercado acalmar.
+        </div>
+      ` : ''}
+
+      <div class="grid">
+        ${rankedForProfile.map(({ item }) => buildAssetCardHTML(item, true)).join('')}
+      </div>
+    `;
+  } catch (err) {
+    home.innerHTML = `<div class="alert-box danger">Erro ao carregar oportunidades: ${err.message}</div>`;
+  }
+}
+
+// ============================================================
+// 2. ABAS DE CATEGORIAS (COM SUBCATEGORIAS + PESQUISA GLOBAL)
+// ============================================================
+async function renderCategoryMarketView(force = false) {
+  const allInCat = STATE.catalog.filter((c) => c.category === STATE.tab);
+  const subcats = ['Todos', ...new Set(allInCat.map((c) => c.sub || 'Geral'))];
+  if (!subcats.includes(STATE.selectedSubcat)) STATE.selectedSubcat = 'Todos';
+
+  const catTitles = {
+    acoes: '📈 Todas as Ações & ETFs (Portugal PSI, EUA, Europa e Mundo)',
+    obrigacoes: '🏛️ Todas as Obrigações (Soberanas, BCE, Curto/Longo Prazo, Corporativas)',
+    cripto: '₿ Todas as Criptomoedas (Layer 1, DeFi, IA & Infraestrutura)',
+    outros: '🌍 Outros Mercados (Ouro, Prata, Petróleo, Matérias-Primas & Forex)'
+  };
+
+  document.getElementById('subcatBar').innerHTML = `
+    <div style="width:100%;margin-bottom:6px;">
+      <strong style="font-size:17px;">${catTitles[STATE.tab] || ''}</strong>
+      <span style="font-size:12px;color:var(--muted);margin-left:8px;">(${allInCat.length} principais + pesquisa global ilimitada acima)</span>
+    </div>
+    <div class="subcat-pills">
+      ${subcats.map((sc) => `
+        <button class="subcat-btn ${STATE.selectedSubcat === sc ? 'active' : ''}" onclick="STATE.selectedSubcat='${sc}';renderCategoryMarketView();">${sc}</button>
+      `).join('')}
+    </div>
+  `;
+
+  const items = STATE.selectedSubcat === 'Todos' ? allInCat : allInCat.filter((c) => (c.sub || 'Geral') === STATE.selectedSubcat);
+  const grid = document.getElementById('assetGrid');
+
+  grid.innerHTML = items.map((item) => {
+    const cached = STATE.assetCache[item.symbol.toUpperCase()];
+    return cached ? buildAssetCardHTML(cached, false) : `
+      <div class="card skeleton" id="card_${cssId(item.symbol)}">
+        <div class="card-head">
+          <div><div class="ticker">${item.symbol}</div><div class="asset-name">${item.name}</div></div>
+          <div class="price-block"><div class="price">...</div><div class="asset-name">A carregar 5A</div></div>
+        </div>
+        <div><span class="badge gray">⏳ A consultar fonte oficial...</span></div>
+      </div>
+    `;
+  }).join('');
+
+  // Load in batches of 6 to avoid rate limits
+  for (let i = 0; i < items.length; i += 6) {
+    const batch = items.slice(i, i + 6);
+    await Promise.all(batch.map(async (item) => {
+      const res = await fetchAssetData(item.symbol, item.category, item.name, force);
+      const target = document.getElementById(`card_${cssId(item.symbol)}`) || document.querySelector(`[data-card-symbol="${item.symbol}"]`);
+      if (!target) return;
+      target.outerHTML = res && res.ok ? buildAssetCardHTML(res, false) : `
+        <div class="card" data-card-symbol="${item.symbol}" style="opacity:0.7;">
+          <div class="card-head"><div><div class="ticker">${item.symbol}</div><div class="asset-name">${item.name}</div></div><span class="badge red">Indisponível</span></div>
+          <div style="font-size:12px;color:var(--muted);">Sem dados reais no momento.</div>
+        </div>
+      `;
+    }));
+  }
+}
+
+function cssId(s) { return String(s).replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function buildAssetCardHTML(payload, showCatBadge = false) {
+  const { asset, analysis, dataQuality } = payload;
+  const v = computeVerdict(payload);
+  const up = analysis.changePct >= 0;
+  const eurNote = asset.currency !== 'EUR' && asset.currency !== '%' ? ` (~${fmtPrice(toEur(analysis.price, asset.currency), 'EUR')})` : '';
+  const owned = STATE.store.holdings.find((h) => h.symbol.toUpperCase() === asset.symbol.toUpperCase());
+  const catNames = { acoes: 'Ação', obrigacoes: 'Obrigação', cripto: 'Cripto', outros: 'Outro' };
+
+  return `
+    <div class="card" data-card-symbol="${asset.symbol}" onclick="openDetailModal('${asset.symbol}')">
+      <div class="card-head">
+        <div>
+          <div class="ticker">
+            ${asset.symbol}
+            ${showCatBadge ? `<span class="badge gray" style="font-size:10px;padding:2px 6px;">${catNames[asset.category] || asset.category}</span>` : ''}
+            ${owned ? '<span class="badge blue" style="font-size:10px;padding:2px 6px;">Na Carteira</span>' : ''}
+          </div>
+          <div class="asset-name">${asset.name}</div>
+        </div>
+        <div class="price-block">
+          <div class="price">${fmtPrice(analysis.price, asset.currency)}</div>
+          <div class="chg ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${Math.abs(analysis.changePct).toFixed(2)}%${eurNote}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span class="badge ${v.color}">${v.label}</span>
+        ${analysis.defensePlan.earningsSoon ? '<span class="badge amber">📅 Resultados em breve</span>' : ''}
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);">
+        Stop Móvel: <strong style="color:var(--text);">${fmtPrice(analysis.defensePlan.stopATR, asset.currency)}</strong>
+        · R:R: <strong style="color:${analysis.defensePlan.riskReward >= 2 ? 'var(--green)' : 'var(--amber)'};">${analysis.defensePlan.riskReward}x</strong>
+        ${analysis.backtest?.available && analysis.backtest.totalSignals > 0 ? ` · Prova 5A: <strong>${analysis.backtest.winRate30}% acerto</strong>` : ''}
+      </div>
+
+      <div class="card-meta">
+        <span>${dataQuality.status === 'REAL_LIVE' ? '🟢' : '🟠'} ${dataQuality.yearsCovered}A Reais</span>
+        <span>Score ${v.score}/100 →</span>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// 3. ABA "COMPETIÇÃO" (€500 -> €5.000 EM TEMPO REAL)
+// ============================================================
+async function renderCompetitionView(force = false) {
+  const view = document.getElementById('competitionView');
+  view.innerHTML = `<div class="alert-box">🏆 A calcular posições reais da Arena de Competição (€500 → €5.000) para ti e para os 4 Mestres...</div>`;
+
+  try {
+    const r = await fetch(`/api/competition${force ? '?runBots=1' : ''}`);
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Erro na competição');
+    STATE.compData = j;
+
+    const lb = j.leaderboard || [];
+    const userEngine = lb.find((p) => p.id === 'user');
+    const leader = lb[0];
+
+    view.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:21px;">🏆 Arena de Competição Real: €500 → €5.000</h2>
+          <div style="font-size:13px;color:var(--muted);">
+            Todos começam com <strong>€500 fictícios</strong> a investir em <strong>ativos e oscilações 100% reais</strong> do mercado. Ganha quem chegar primeiro aos <strong>€5.000</strong>!
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="openCompBuyModal()">+ Comprar Ativo (€500)</button>
+          <button class="btn btn-secondary btn-sm" onclick="importRealPortfolioToComp()" title="Opcional: copia a proporção da tua carteira real para os €500 da competição">📥 Importar Meus Ativos (Opcional)</button>
+          <button class="btn btn-secondary btn-sm" onclick="renderCompetitionView(true)">🤖 Executar Ciclo dos Mestres</button>
+          <button class="btn btn-danger btn-sm" onclick="resetCompetition()">↺ Reiniciar (€500)</button>
+        </div>
+      </div>
+
+      ${leader?.winnerDate ? `
+        <div class="alert-box ok" style="font-size:15px;">
+          🎉 <strong>TEMOS VENCEDOR!</strong> <strong>${leader.name}</strong> atingiu a meta dos <strong>€5.000</strong> em ${new Date(leader.winnerDate).toLocaleDateString('pt-PT')}!
+        </div>
+      ` : ''}
+
+      <!-- LIVE LEADERBOARD & EVOLUTION CHART -->
+      <div class="panel-grid" style="margin-bottom:16px;">
+        <div class="stat-card" style="grid-column: span 2;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>📊 Classificação em Tempo Real (Meta: €5.000)</strong>
+            <span style="font-size:12px;color:var(--muted);">Início: ${new Date(j.startedAt).toLocaleDateString('pt-PT')}</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>#</th><th>Motor / Estratégia</th><th>Património Total</th><th>Retorno</th><th>Progresso €5.000</th></tr></thead>
+              <tbody>
+                ${lb.map((p, idx) => `
+                  <tr style="${p.id === 'user' ? 'background:rgba(56,189,248,0.08);' : ''}">
+                    <td><strong>${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + 'º'}</strong></td>
+                    <td><strong>${p.name}</strong><div style="font-size:11px;color:var(--muted);">${p.badge}</div></td>
+                    <td style="font-size:15px;font-weight:800;">€${p.equityEur.toFixed(2)}</td>
+                    <td class="chg ${p.totalReturnPct >= 0 ? 'up' : 'down'}">${p.totalReturnPct >= 0 ? '+' : ''}${p.totalReturnPct.toFixed(2)}%</td>
+                    <td style="min-width:130px;">
+                      <div style="font-size:11px;margin-bottom:3px;">${p.progressTo5kPct}%</div>
+                      <div class="progress-track"><div class="progress-fill" style="width:${p.progressTo5kPct}%;"></div></div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <strong>📈 Curva de Evolução (€)</strong>
+          <canvas id="compChart" style="margin-top:8px;"></canvas>
+          <div class="chart-legend" id="compLegend"></div>
+        </div>
+      </div>
+
+      <!-- ALL 5 ENGINES DETAILED CARDS (USER + 4 MASTERS) -->
+      <h3 style="font-size:17px;margin-bottom:10px;">🧠 Carteiras & Decisões de Cada Motor em Tempo Real</h3>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        ${lb.map((p) => `
+          <div class="engine-card ${p.id === 'user' ? 'user-card' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span class="badge ${p.id === 'user' ? 'blue' : 'gray'}">${p.badge}</span>
+                <h4 style="font-size:16px;margin-top:5px;">${p.name}</h4>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:19px;font-weight:800;">€${p.equityEur.toFixed(2)}</div>
+                <div class="chg ${p.totalReturnPct >= 0 ? 'up' : 'down'}">${p.totalReturnPct >= 0 ? '+' : ''}${p.totalReturnPct.toFixed(2)}%</div>
+              </div>
+            </div>
+
+            <div style="font-size:12px;color:var(--muted);">${p.philosophy}</div>
+
+            <div style="display:flex;justify-content:space-between;font-size:12px;background:#0f172a;padding:8px 10px;border-radius:10px;">
+              <span>💵 Caixa Livre: <strong>€${p.cashEur.toFixed(2)}</strong></span>
+              <span>📊 Investido: <strong>€${p.investedValueEur.toFixed(2)}</strong></span>
+            </div>
+
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">Posições Abertas (${p.positions.length}):</div>
+              ${p.positions.length ? p.positions.map((pos) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0f172a;border-radius:8px;margin-bottom:5px;font-size:12.5px;">
+                  <div>
+                    <strong style="cursor:pointer;color:var(--blue);" onclick="openDynamicAsset('${pos.symbol}', '${pos.name.replace(/'/g, '')}', '${pos.category}')">${pos.symbol}</strong>
+                    <span style="color:var(--muted);font-size:11px;"> · €${pos.valueEur.toFixed(2)}</span>
+                    <div class="chg ${pos.pnlEur >= 0 ? 'up' : 'down'}" style="font-size:11px;">${pos.pnlEur >= 0 ? '+' : ''}€${pos.pnlEur.toFixed(2)} (${pos.pnlPct >= 0 ? '+' : ''}${pos.pnlPct}%)</div>
+                  </div>
+                  ${p.id === 'user' ? `<button class="btn btn-danger btn-sm" onclick="executeCompSell('${pos.symbol}')">Vender</button>` : `<span style="font-size:11px;color:var(--muted);">Stop: ${fmtPrice(pos.stopPrice, pos.currency)}</span>`}
+                </div>
+              `).join('') : '<div style="font-size:12px;color:var(--muted);">100% em caixa neste momento.</div>'}
+            </div>
+
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Últimas Operações & Raciocínio:</div>
+              ${p.trades.slice(0, 3).map((t) => `
+                <div style="font-size:11.5px;color:var(--muted);border-top:1px solid rgba(38,51,72,0.5);padding-top:4px;margin-top:4px;">
+                  <strong style="color:${t.side === 'COMPRA' ? 'var(--green)' : 'var(--amber)'};">${t.side} ${t.symbol}</strong> (€${t.amountEur}) — ${t.reason}
+                </div>
+              `).join('') || '<div style="font-size:11.5px;color:var(--muted);">Sem operações registadas ainda.</div>'}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    drawCompetitionChart(lb);
+  } catch (err) {
+    view.innerHTML = `<div class="alert-box danger">Erro ao carregar Competição: ${err.message}</div>`;
+  }
+}
+
+function drawCompetitionChart(lb) {
+  const canvas = document.getElementById('compChart');
+  if (!canvas || !lb.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.getBoundingClientRect().width || 320;
+  const H = 220;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const colors = { user: '#38bdf8', buffett: '#10b981', weinstein: '#f59e0b', marks: '#a78bfa', dalio: '#f43f5e' };
+  const allVals = lb.flatMap((p) => (p.history || []).map((h) => h.equityEur));
+  const minV = Math.min(450, ...allVals) * 0.95;
+  const maxV = Math.max(550, ...allVals) * 1.05;
+  const padL = 44, padR = 12, padT = 14, padB = 22;
+
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  ctx.font = '10px system-ui';
+  ctx.fillStyle = '#94a3b8';
+  for (let g = 0; g <= 3; g++) {
+    const val = minV + ((maxV - minV) * g) / 3;
+    const y = padT + (H - padT - padB) - ((val - minV) / (maxV - minV || 1)) * (H - padT - padB);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText('€' + val.toFixed(0), 4, y + 3);
+  }
+
+  lb.forEach((p) => {
+    const hist = p.history || [];
+    if (!hist.length) return;
+    ctx.beginPath();
+    ctx.strokeStyle = colors[p.id] || '#38bdf8';
+    ctx.lineWidth = p.id === 'user' ? 2.8 : 1.8;
+    hist.forEach((pt, i) => {
+      const x = padL + (hist.length === 1 ? (W - padL - padR) * 0.5 : (i / (hist.length - 1)) * (W - padL - padR));
+      const y = padT + (H - padT - padB) - ((pt.equityEur - minV) / (maxV - minV || 1)) * (H - padT - padB);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      if (hist.length === 1) { ctx.arc(x, y, 4, 0, Math.PI * 2); }
+    });
+    ctx.stroke();
+  });
+
+  const leg = document.getElementById('compLegend');
+  if (leg) {
+    leg.innerHTML = lb.map((p) => `<span><strong style="color:${colors[p.id]};">●</strong> ${p.name.split(' ')[0]}</span>`).join('');
+  }
+}
+
+function openCompBuyModal(prefillSym = '') {
+  document.getElementById('cbSymbol').value = prefillSym;
+  document.getElementById('compBuyModal').classList.add('open');
+}
+function openCompBuyFromModal() {
+  const sym = STATE.currentModalSymbol || '';
+  closeModal();
+  openCompBuyModal(sym);
+}
+function closeCompBuyModal() { document.getElementById('compBuyModal').classList.remove('open'); }
+
+async function executeCompBuy() {
+  const symbol = document.getElementById('cbSymbol').value.trim().toUpperCase();
+  const amountEur = Number(document.getElementById('cbAmount').value);
+  if (!symbol || !amountEur || amountEur < 5) return showToast('⚠️ Indica um ativo válido e valor mínimo de €5.');
+  showToast(`⏳ A executar compra real de ${symbol} na Competição...`);
+  try {
+    const r = await fetch('/api/competition/trade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ side: 'COMPRA', symbol, amountEur })
+    });
+    const j = await r.json();
+    if (!j.ok) return showToast(`❌ ${j.error}`);
+    closeCompBuyModal();
+    showToast(`✅ Compra de ${symbol} executada a preço real!`);
+    switchMainTab('competicao');
+  } catch (err) { showToast(`❌ ${err.message}`); }
+}
+
+async function executeCompSell(symbol) {
+  showToast(`⏳ A vender ${symbol} a preço real...`);
+  try {
+    const r = await fetch('/api/competition/trade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ side: 'VENDA', symbol })
+    });
+    const j = await r.json();
+    if (!j.ok) return showToast(`❌ ${j.error}`);
+    showToast(`✅ Posição ${symbol} vendida!`);
+    renderCompetitionView(false);
+  } catch (err) { showToast(`❌ ${err.message}`); }
+}
+
+async function importRealPortfolioToComp() {
+  showToast('⏳ A importar a estrutura da tua carteira real para os €500...');
+  try {
+    const r = await fetch('/api/competition/import-portfolio', { method: 'POST' });
+    const j = await r.json();
+    if (!j.ok) return showToast(`⚠️ ${j.error}`, 5000);
+    showToast('✅ Carteira importada proporcionalmente aos €500!');
+    renderCompetitionView(false);
+  } catch (err) { showToast(`❌ ${err.message}`); }
+}
+
+async function resetCompetition() {
+  if (!confirm('Reiniciar a Competição para €500 iniciais para ti e para todos os 4 Mestres?')) return;
+  await fetch('/api/competition/reset', { method: 'POST' });
+  showToast('🔄 Competição reiniciada! Todos com €500.');
+  renderCompetitionView(false);
+}
+
+// ============================================================
+// 4. MODAL DE DETALHE DO ATIVO (PRESERVADO INTACTO)
+// ============================================================
+function openDetailModal(symbol) {
+  const payload = STATE.assetCache[symbol.toUpperCase()];
+  if (!payload) return;
+  STATE.currentModalSymbol = symbol.toUpperCase();
+  STATE.currentModalSubtab = 'defesa';
+  STATE.currentTimeframe = '1Y';
+  document.getElementById('detailModal').classList.add('open');
+  renderModalContent(payload);
+}
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); STATE.currentModalSymbol = null; }
+function profileLabel(p) { return p === 'capital_seguro' ? '🛡️ Capital Seguro' : p === 'momentum' ? '⚡ Momentum Defensivo' : '🏛️ Longo Prazo'; }
+
+function renderModalContent(payload) {
+  const { asset, analysis, dataQuality } = payload;
+  const v = computeVerdict(payload);
+  document.getElementById('mTitle').textContent = `${asset.name} (${asset.symbol})`;
+  document.getElementById('mSub').textContent = `${asset.market} · ${asset.sector} · Fonte: ${dataQuality.source} (${dataQuality.candleCount} sessões reais)`;
+  const qb = document.getElementById('mQualityBadge');
+  qb.className = `badge ${dataQuality.status === 'REAL_LIVE' ? 'green' : 'amber'}`;
+  qb.textContent = dataQuality.status === 'REAL_LIVE' ? `🟢 Tempo Real (${dataQuality.yearsCovered}A)` : `🟠 Cache Offline`;
+
+  const owned = STATE.store.holdings.find((h) => h.symbol.toUpperCase() === asset.symbol.toUpperCase());
+  document.getElementById('modalBody').innerHTML = `
+    <div class="verdict-box ${v.color}">
+      <div style="flex:1;min-width:240px;">
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:700;">O que fazer agora (${profileLabel(STATE.profile)})</div>
+        <div style="font-size:19px;font-weight:800;margin:3px 0;">${v.label}</div>
+        <div style="font-size:13px;">${v.explanation}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:24px;font-weight:800;">${fmtPrice(analysis.price, asset.currency)}</div>
+        <div class="chg ${analysis.changePct >= 0 ? 'up' : 'down'}">${analysis.changePct >= 0 ? '▲' : '▼'} ${Math.abs(analysis.changePct).toFixed(2)}% hoje</div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="logSignalToTrackRecord('${asset.symbol}')">📌 Registar na Auditoria</button>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-toolbar">
+        <div style="font-size:12.5px;font-weight:700;">Histórico Real + Cone de Probabilidade (30 Dias)</div>
+        <div style="display:flex;gap:5px;">
+          ${['6M', '1Y', '3Y', '5Y'].map((tf) => `<button class="tf-btn ${STATE.currentTimeframe === tf ? 'active' : ''}" onclick="STATE.currentTimeframe='${tf}';renderModalContent(STATE.assetCache['${asset.symbol.toUpperCase()}'])">${tf}</button>`).join('')}
+        </div>
+      </div>
+      <canvas id="priceChart"></canvas>
+      <div class="chart-legend">
+        <span><strong style="color:#38bdf8;">━━</strong> Preço Real</span>
+        <span><strong style="color:#a78bfa;">━━</strong> SMA 200</span>
+        <span><strong style="color:#10b981;">▓</strong> Cone 30D (${fmtPrice(analysis.cone30.cautious, asset.currency)} a ${fmtPrice(analysis.cone30.optimistic, asset.currency)})</span>
+        <span><strong style="color:#ef4444;">┄┄</strong> Stop Móvel ATR (${fmtPrice(analysis.defensePlan.stopATR, asset.currency)})</span>
+        ${owned ? `<span><strong style="color:#f59e0b;">┄┄</strong> Meu Preço Médio (${fmtPrice(owned.avgPrice, owned.currency)})</span>` : ''}
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab ${STATE.currentModalSubtab==='defesa'?'active':''}" onclick="switchModalSubtab('defesa')">🛡️ Plano & Defesa</button>
+      <button class="subtab ${STATE.currentModalSubtab==='mestres'?'active':''}" onclick="switchModalSubtab('mestres')">🧠 4 Mestres</button>
+      <button class="subtab ${STATE.currentModalSubtab==='prova'?'active':''}" onclick="switchModalSubtab('prova')">📊 Prova Real (5 Anos)</button>
+      <button class="subtab ${STATE.currentModalSubtab==='noticias'?'active':''}" onclick="switchModalSubtab('noticias')">📰 Radar de Notícias</button>
+      <button class="subtab ${STATE.currentModalSubtab==='dados'?'active':''}" onclick="switchModalSubtab('dados')">🔬 Dados & Fontes</button>
+    </div>
+    <div id="modalSubtabContent"></div>
+  `;
+  drawChart(payload, owned);
+  renderModalSubtab(payload, owned);
+}
+
+function switchModalSubtab(st) {
+  STATE.currentModalSubtab = st;
+  const payload = STATE.assetCache[STATE.currentModalSymbol];
+  if (payload) renderModalContent(payload);
+}
+
+function renderModalSubtab(payload, owned) {
+  const box = document.getElementById('modalSubtabContent');
+  const { asset, analysis, fundamentals } = payload;
+  const dp = analysis.defensePlan;
+
+  if (STATE.currentModalSubtab === 'defesa') {
+    const breakevenThresh = asset.category === 'cripto' ? 20 : 12;
+    let ownedHTML = '';
+    if (owned) {
+      const currInOwned = owned.currency === asset.currency ? analysis.price : toEur(analysis.price, asset.currency) * (STATE.fxRates[owned.currency] || 1);
+      const gainPct = ((currInOwned - owned.avgPrice) / owned.avgPrice) * 100;
+      const inRiskZero = gainPct >= breakevenThresh;
+      ownedHTML = `<div class="alert-box ${inRiskZero ? 'ok' : 'warn'}"><strong>💼 Tua Posição (${owned.qty} un.):</strong> Rentabilidade atual <strong>${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(1)}%</strong>. ${inRiskZero ? '🟢 Zona de Risco Zero atingida — sobe o stop para o teu preço de compra!' : `Stop Móvel atual: ${fmtPrice(dp.stopATR, asset.currency)}.`}</div>`;
+    }
+    box.innerHTML = `
+      ${ownedHTML}
+      <div class="panel-grid">
+        <div class="stat-card"><div class="stat-label">Entrada Atual</div><div class="stat-val">${fmtPrice(dp.entryPrice, asset.currency)}</div><div class="stat-sub">Base 30D: ${fmtPrice(analysis.cone30.base, asset.currency)}</div></div>
+        <div class="stat-card"><div class="stat-label">Stop Móvel ATR <span class="help-q" onclick="explain('atr')">?</span></div><div class="stat-val" style="color:var(--red);">${fmtPrice(dp.stopATR, asset.currency)}</div><div class="stat-sub">Risco máximo: -${dp.riskPct}%</div></div>
+        <div class="stat-card"><div class="stat-label">Objetivo Parcial</div><div class="stat-val" style="color:var(--green);">${fmtPrice(dp.targetPartial, asset.currency)}</div><div class="stat-sub">Potencial: +${dp.upsidePct}%</div></div>
+        <div class="stat-card"><div class="stat-label">Risco / Retorno <span class="help-q" onclick="explain('rr')">?</span></div><div class="stat-val">${dp.riskReward} : 1</div><div class="stat-sub">${dp.riskReward >= 2 ? '✅ Aprovado (≥ 2:1)' : '⚠️ Abaixo de 2:1'}</div></div>
+      </div>
+    `;
+    return;
+  }
+  if (STATE.currentModalSubtab === 'mestres') {
+    box.innerHTML = `<div class="panel-grid">${Object.values(analysis.masters).map((m) => `
+      <div class="stat-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${m.name}</strong><span class="badge ${m.score>=66?'green':m.score>=45?'amber':'red'}">${m.score}/100</span></div>
+        <div style="font-size:11.5px;color:var(--blue);margin:3px 0 6px;">${m.role}</div>
+        <div style="font-size:12.5px;color:var(--muted);">${m.note}</div>
+      </div>`).join('')}</div>`;
+    return;
+  }
+  if (STATE.currentModalSubtab === 'prova') {
+    const bt = analysis.backtest;
+    if (!bt?.available) { box.innerHTML = `<div class="alert-box">${bt?.note || 'Sem dados suficientes.'}</div>`; return; }
+    box.innerHTML = `
+      <div class="panel-grid">
+        <div class="stat-card"><div class="stat-label">Acerto (30 Dias)</div><div class="stat-val">${bt.winRate30}%</div><div class="stat-sub">${bt.totalSignals} sinais reais em ${bt.yearsTested}A</div></div>
+        <div class="stat-card"><div class="stat-label">Retorno Médio Líquido</div><div class="stat-val">${bt.avgNetRet30 >= 0 ? '+' : ''}${bt.avgNetRet30}%</div><div class="stat-sub">Já desconta comissões</div></div>
+        <div class="stat-card"><div class="stat-label">Queda Máx. do Ativo</div><div class="stat-val">${bt.assetMaxDrawdownPct}%</div><div class="stat-sub">Pior sinal c/ stop: ${bt.worstTrade30}%</div></div>
+        <div class="stat-card"><div class="stat-label">Teste Stress 2022</div><div class="stat-val">${bt.bear2022Signals} sinais</div><div class="stat-sub">${bt.bear2022Signals === 0 ? '✅ Ficou fora da queda!' : `Média 2022: ${bt.bear2022Avg}%`}</div></div>
+      </div>`;
+    return;
+  }
+  if (STATE.currentModalSubtab === 'noticias') {
+    box.innerHTML = `<div class="alert-box">⏳ A carregar notícias reais...</div>`;
+    fetch(`/api/news/${encodeURIComponent(asset.symbol)}?name=${encodeURIComponent(asset.name)}`).then((r) => r.json()).then((n) => {
+      box.innerHTML = `<div class="panel-grid">
+        <div class="stat-card"><strong style="color:var(--green);">📌 Factos Estruturais (${(n.facts||[]).length})</strong>${(n.facts||[]).map((f) => `<div style="margin-top:8px;font-size:12.5px;"><a href="${f.link}" target="_blank">${f.title}</a></div>`).join('') || '<div style="margin-top:6px;font-size:12px;color:var(--muted);">Sem factos recentes.</div>'}</div>
+        <div class="stat-card"><strong style="color:var(--muted);">💬 Opinião / Ruído (${(n.noise||[]).length})</strong>${(n.noise||[]).map((f) => `<div style="margin-top:8px;font-size:12.5px;"><a href="${f.link}" target="_blank" style="color:var(--text);">${f.title}</a></div>`).join('') || '<div style="margin-top:6px;font-size:12px;color:var(--muted);">Sem ruído recente.</div>'}</div>
+      </div>`;
+    });
+    return;
+  }
+  const ind = analysis.indicators, f = fundamentals || {};
+  box.innerHTML = `<div class="panel-grid">
+    <div class="stat-card"><strong>Indicadores Técnicos</strong><div style="font-size:12.5px;margin-top:6px;line-height:1.7;">RSI(14): <strong>${ind.rsi14}</strong><br/>Estágio Weinstein: <strong>${ind.stage}</strong><br/>SMA 50 / 200: <strong>${ind.sma50} / ${ind.sma200}</strong><br/>Volatilidade ATR: <strong>${ind.atrPct}%</strong></div></div>
+    <div class="stat-card"><strong>Fundamentais (Buffett)</strong><div style="font-size:12.5px;margin-top:6px;line-height:1.7;">P/E: <strong>${f.trailingPE != null ? f.trailingPE.toFixed(1) + 'x' : 'N/A'}</strong><br/>ROE: <strong>${f.returnOnEquity != null ? f.returnOnEquity + '%' : 'N/A'}</strong><br/>Dividendo: <strong>${f.dividendYield != null ? f.dividendYield + '%' : 'N/A'}</strong><br/>Próx. Resultados: <strong>${f.nextEarningsDate || 'N/A'}</strong></div></div>
+  </div>`;
+}
+
+function drawChart(payload, owned) {
+  const canvas = document.getElementById('priceChart');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.getBoundingClientRect().width || 640, H = 260;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+  const all = payload.candles;
+  const counts = { '6M': 126, '1Y': 252, '3Y': 756, '5Y': all.length };
+  const slice = all.slice(-Math.min(all.length, counts[STATE.currentTimeframe] || 252));
+  const closes = slice.map((c) => c.close), cone = payload.analysis.cone30, stop = payload.analysis.defensePlan.stopATR;
+  const allVals = [...closes, cone.optimistic, cone.cautious, stop];
+  const minV = Math.min(...allVals) * 0.96, maxV = Math.max(...allVals) * 1.04;
+  const padL = 54, padR = 14, padT = 16, padB = 24, histW = (W - padL - padR) * 0.82, chartH = H - padT - padB;
+  const yOf = (v) => padT + chartH - ((v - minV) / (maxV - minV || 1)) * chartH;
+  const xOf = (i) => padL + (i / Math.max(1, slice.length - 1)) * histW;
+
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.font = '11px system-ui'; ctx.fillStyle = '#94a3b8';
+  for (let g = 0; g <= 4; g++) {
+    const val = minV + ((maxV - minV) * g) / 4, y = yOf(val);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(val >= 1000 ? val.toFixed(0) : val.toFixed(val < 10 ? 2 : 1), 6, y + 4);
+  }
+  const xLast = padL + histW, yLast = yOf(closes[closes.length - 1]), xEnd = W - padR;
+  ctx.beginPath(); ctx.moveTo(xLast, yLast); ctx.lineTo(xEnd, yOf(cone.optimistic)); ctx.lineTo(xEnd, yOf(cone.cautious)); ctx.closePath();
+  ctx.fillStyle = 'rgba(16,185,129,0.16)'; ctx.fill();
+
+  ctx.beginPath(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#ef4444'; ctx.moveTo(padL, yOf(stop)); ctx.lineTo(xEnd, yOf(stop)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath();
+  slice.forEach((c, i) => { const x = xOf(i), y = yOf(c.close); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.fillText(slice[0].date, padL, H - 6); ctx.fillText('+30D', xEnd - 28, H - 6);
+}
+
+// ============================================================
+// 5. ABA "MEUS ATIVOS" (PRESERVADA INTACTA)
+// ============================================================
+async function renderPortfolioView(force = false) {
+  const view = document.getElementById('portfolioView');
+  const holdings = STATE.store.holdings || [];
+  await Promise.all(holdings.map((h) => fetchAssetData(h.symbol, h.category, h.name, force)));
+
+  let totalValueEur = 0, totalCostEur = 0;
+  const enriched = holdings.map((h, idx) => {
+    const live = STATE.assetCache[h.symbol.toUpperCase()];
+    const costEur = toEur(h.qty * h.avgPrice, h.currency);
+    const currPrice = live?.ok ? live.analysis.price : h.avgPrice;
+    const liveCur = live?.ok ? live.asset.currency : h.currency;
+    const valueEur = toEur(h.qty * currPrice, liveCur);
+    const pnlEur = valueEur - costEur;
+    const pnlPct = costEur > 0 ? (pnlEur / costEur) * 100 : 0;
+    totalValueEur += valueEur; totalCostEur += costEur;
+    return { ...h, idx, live, valueEur, pnlEur, pnlPct };
+  });
+
+  const totalPnl = totalValueEur - totalCostEur;
+  const filtered = STATE.portfolioSubTab === 'todos' ? enriched : enriched.filter((e) => e.category === STATE.portfolioSubTab);
+
+  view.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:20px;">💼 Meus Ativos Reais (Sincronizado PC ↔ Telemóvel)</h2>
+        <div style="font-size:12.5px;color:var(--muted);">Guardado em <code>./data/portfolio.json</code> · Podes importar esta estrutura para a Arena de Competição quando quiseres.</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Adicionar Ativo</button>
+        <button class="btn btn-secondary btn-sm" onclick="importRealPortfolioToComp()">🏆 Enviar para Competição (€500)</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="stat-card"><div class="stat-label">Valor Total (EUR)</div><div class="stat-val">${fmtPrice(totalValueEur, 'EUR')}</div><div class="stat-sub">Investido: ${fmtPrice(totalCostEur, 'EUR')}</div></div>
+      <div class="stat-card"><div class="stat-label">Lucro / Prejuízo</div><div class="stat-val" style="color:${totalPnl>=0?'var(--green)':'var(--red)'};">${totalPnl>=0?'+':''}${fmtPrice(totalPnl, 'EUR')}</div></div>
+    </div>
+
+    <div class="subtabs" style="margin:12px 0;">
+      ${[['todos', 'Todos'], ['acoes', 'Ações'], ['obrigacoes', 'Obrigações'], ['cripto', 'Cripto'], ['outros', 'Outros']].map(([k, l]) => `
+        <button class="subtab ${STATE.portfolioSubTab===k?'active':''}" onclick="STATE.portfolioSubTab='${k}';renderPortfolioView();">${l}</button>
+      `).join('')}
+    </div>
+
+    ${filtered.length ? filtered.map((p) => `
+      <div class="portfolio-row">
+        <div style="cursor:pointer;" onclick="${p.live?.ok ? `openDetailModal('${p.symbol}')` : ''}">
+          <strong>${p.symbol}</strong> <span class="asset-name">${p.name}</span>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${p.qty} un. · Preço Médio: ${fmtPrice(p.avgPrice, p.currency)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="text-align:right;">
+            <div style="font-weight:800;">${fmtPrice(p.valueEur, 'EUR')}</div>
+            <div class="chg ${p.pnlEur>=0?'up':'down'}">${p.pnlEur>=0?'+':''}${fmtPrice(p.pnlEur, 'EUR')} (${p.pnlPct>=0?'+':''}${p.pnlPct.toFixed(1)}%)</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="removeHolding(${p.idx})">🗑️</button>
+        </div>
+      </div>
+    `).join('') : `<div class="alert-box" style="text-align:center;padding:24px;">Ainda não adicionaste ativos aqui.<br/><button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="openAddModal()">+ Adicionar Ativo</button></div>`}
+  `;
+}
+
+function logSignalToTrackRecord(symbol) {
+  const p = STATE.assetCache[symbol.toUpperCase()];
+  if (!p) return;
+  const v = computeVerdict(p);
+  STATE.store.trackRecord.unshift({ date: new Date().toISOString().slice(0,10), symbol: p.asset.symbol, action: v.action, price: p.analysis.price, currency: p.asset.currency });
+  persistStore();
+  showToast(`📌 Sinal de ${symbol} guardado na Auditoria!`);
+}
+
+function openAddModal(prefill = null) {
+  document.getElementById('hSymbol').value = prefill?.symbol || '';
+  document.getElementById('hName').value = prefill?.name || '';
+  document.getElementById('hCategory').value = prefill?.category || 'acoes';
+  document.getElementById('hCurrency').value = prefill?.currency || 'EUR';
+  document.getElementById('hQty').value = '';
+  document.getElementById('hAvg').value = prefill?.price || '';
+  document.getElementById('hDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('addModal').classList.add('open');
+}
+function openAddHoldingFromModal() {
+  const p = STATE.assetCache[STATE.currentModalSymbol];
+  if (!p) return openAddModal();
+  openAddModal({ symbol: p.asset.symbol, name: p.asset.name, category: p.asset.category, currency: p.asset.currency, price: p.analysis.price });
+}
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+async function saveNewHolding() {
+  const symbol = document.getElementById('hSymbol').value.trim().toUpperCase();
+  const name = document.getElementById('hName').value.trim() || symbol;
+  const category = document.getElementById('hCategory').value;
+  const currency = document.getElementById('hCurrency').value;
+  const qty = parseFloat(document.getElementById('hQty').value);
+  const avgPrice = parseFloat(document.getElementById('hAvg').value);
+  const buyDate = document.getElementById('hDate').value;
+  if (!symbol || !qty || qty <= 0 || !avgPrice || avgPrice <= 0) return showToast('⚠️ Preenche símbolo, quantidade e preço médio.');
+  STATE.store.holdings.push({ symbol, name, category, currency, qty, avgPrice, buyDate });
+  await persistStore();
+  closeAddModal();
+  showToast(`✅ ${symbol} adicionado aos Meus Ativos!`);
+  if (STATE.tab === 'meus_ativos') renderPortfolioView();
+}
+async function removeHolding(idx) {
+  STATE.store.holdings.splice(idx, 1);
+  await persistStore();
+  renderPortfolioView();
+}
+
+
+// ============================================================
+// 6. ABA "ALERTAS 24/7" (NTFY + OSCILAÇÕES + PREÇOS-ALVO + STOP)
+// ============================================================
+async function renderAlertsView() {
+  const view = document.getElementById('alertsView');
+  view.innerHTML = `<div class="alert-box">🔔 A carregar os teus alertas 24/7...</div>`;
+  try {
+    const r = await fetch('/api/alerts');
+    const j = await r.json();
+    const st = j.store || { ntfyTopic: '', alerts: [], log: [] };
+    view.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:20px;">🔔 Alertas Automáticos 24/7 (Telemóvel & PC)</h2>
+          <div style="font-size:12.5px;color:var(--muted);">O vigia automático verifica os preços de 5 em 5 minutos e avisa-te na app gratuita <strong>ntfy</strong>.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="runAlertsCheckNow()">🔄 Verificar Agora</button>
+      </div>
+
+      <div class="stat-card" style="margin-bottom:14px;">
+        <strong style="font-size:14.5px;">📱 Configurar Notificações no Telemóvel (app grátis ntfy)</strong>
+        <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">
+          1. Instala a app <strong>ntfy</strong> (Play Store / App Store). 2. Toca em <strong>+</strong> e escolhe um nome secreto único (ex: <code>pulse_teunome_2026</code>). 3. Cola o mesmo nome abaixo e clica em Testar!
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="ntfyTopicInput" value="${st.ntfyTopic || ''}" placeholder="Ex: pulse_mikem_2026" style="flex:1;min-width:220px;" />
+          <button class="btn btn-primary btn-sm" onclick="saveAndTestNtfy()">💾 Guardar & Testar Notificação</button>
+        </div>
+      </div>
+
+      <div class="stat-card" style="margin-bottom:14px;">
+        <strong style="font-size:14.5px;">➕ Criar Novo Alerta de Ativo</strong>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;">
+          <input id="alSym" placeholder="Ticker (ex: BTC, AAPL)" />
+          <input id="alAbove" type="number" step="any" placeholder="Alvo Alta (>=)" />
+          <input id="alBelow" type="number" step="any" placeholder="Alvo Compra (<=)" />
+          <input id="alSwing" type="number" step="0.5" value="4" placeholder="Oscilação %" />
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);">
+            <input id="alStop" type="checkbox" checked /> Avisar Stop Móvel
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="addAlertRule()">+ Adicionar Alerta</button>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="stat-card">
+          <strong>📋 Regras Ativas (${(st.alerts || []).length})</strong>
+          <div style="margin-top:8px;">
+            ${(st.alerts || []).length ? st.alerts.map((a, i) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:#0f172a;border-radius:8px;margin-bottom:6px;font-size:12.5px;">
+                <div>
+                  <strong>${a.symbol}</strong>
+                  <div style="font-size:11.5px;color:var(--muted);">
+                    ${a.targetAbove ? `Alta ≥ ${a.targetAbove} · ` : ''}${a.targetBelow ? `Baixa ≤ ${a.targetBelow} · ` : ''}Oscil. ±${a.swingPct || 4}% ${a.notifyStop ? '· 🛡️ Stop' : ''}
+                  </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="deleteAlertRule(${i})">🗑️</button>
+              </div>
+            `).join('') : '<div style="font-size:12px;color:var(--muted);">Ainda não criaste alertas personalizados.</div>'}
+          </div>
+        </div>
+        <div class="stat-card">
+          <strong>🕒 Últimos Avisos Disparados (${(st.log || []).length})</strong>
+          <div style="margin-top:8px;">
+            ${(st.log || []).length ? st.log.slice(0, 8).map((l) => `
+              <div style="border-bottom:1px solid var(--border);padding:6px 0;font-size:12px;">
+                <strong>${l.title}</strong>
+                <div style="color:var(--muted);">${l.message}</div>
+                <div style="font-size:10.5px;color:var(--blue);">${new Date(l.date).toLocaleString('pt-PT')} · ${l.sentVia}</div>
+              </div>
+            `).join('') : '<div style="font-size:12px;color:var(--muted);">Nenhum alerta disparado ainda.</div>'}
+          </div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    view.innerHTML = `<div class="alert-box danger">Erro ao carregar alertas: ${err.message}</div>`;
+  }
+}
+
+async function saveAndTestNtfy() {
+  const topic = document.getElementById('ntfyTopicInput').value.trim();
+  if (!topic) return showToast('⚠️ Escreve primeiro o nome do teu tópico ntfy.');
+  showToast('📨 A enviar notificação de teste...');
+  const r = await fetch('/api/alerts/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ntfyTopic: topic }) });
+  const j = await r.json();
+  if (j.ok) showToast(`✅ ${j.message}`, 5000);
+  else showToast(`❌ ${j.error}`, 5000);
+}
+
+async function addAlertRule() {
+  const symbol = document.getElementById('alSym').value.trim().toUpperCase();
+  if (!symbol) return showToast('⚠️ Indica o ticker do ativo.');
+  const targetAbove = document.getElementById('alAbove').value ? Number(document.getElementById('alAbove').value) : null;
+  const targetBelow = document.getElementById('alBelow').value ? Number(document.getElementById('alBelow').value) : null;
+  const swingPct = Number(document.getElementById('alSwing').value) || 4;
+  const notifyStop = document.getElementById('alStop').checked;
+
+  const r0 = await fetch('/api/alerts');
+  const st = (await r0.json()).store || { ntfyTopic: '', alerts: [] };
+  st.alerts.unshift({ id: Date.now().toString(), symbol, targetAbove, targetBelow, swingPct, notifyStop, enabled: true });
+  await fetch('/api/alerts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alerts: st.alerts, ntfyTopic: st.ntfyTopic }) });
+  showToast(`✅ Alerta criado para ${symbol}!`);
+  renderAlertsView();
+}
+
+async function deleteAlertRule(idx) {
+  const r0 = await fetch('/api/alerts');
+  const st = (await r0.json()).store || { ntfyTopic: '', alerts: [] };
+  st.alerts.splice(idx, 1);
+  await fetch('/api/alerts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alerts: st.alerts, ntfyTopic: st.ntfyTopic }) });
+  renderAlertsView();
+}
+
+async function runAlertsCheckNow() {
+  showToast('🔄 A verificar todos os preços e alertas agora...');
+  await fetch('/api/alerts/run-now', { method: 'POST' });
+  renderAlertsView();
+}
+
+// Auto-refresh UI every 60 seconds without needing F5!
+setInterval(() => {
+  if (!document.getElementById('detailModal').classList.contains('open')) {
+    loadMacro();
+    if (STATE.tab === 'competicao') renderCompetitionView(false);
+  }
+}, 60000);
+
+init();
+</script>
+</body>
+</html>

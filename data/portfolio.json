@@ -1,0 +1,10 @@
+{
+  "holdings": [],
+  "trackRecord": [],
+  "settings": {
+    "taxRate": 28,
+    "feePct": 0.25,
+    "cryptoExempt365": true,
+    "profile": "longo_prazo"
+  }
+}

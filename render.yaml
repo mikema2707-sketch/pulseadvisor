@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pulseadvisor
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NTFY_TOPIC
+        sync: false
+      - key: NODE_ENV
+        value: production

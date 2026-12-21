@@ -1,0 +1,518 @@
+{
+  "startedAt": "2026-12-17T22:20:10.825Z",
+  "goalEur": 5000,
+  "initialEur": 500,
+  "lastBotRunAt": "2026-12-21T21:01:46.999Z",
+  "players": {
+    "user": {
+      "id": "user",
+      "name": "Tu (O Meu Motor + Intuição)",
+      "badge": "🧑‍💻 O Teu Cockpit",
+      "philosophy": "Segue o teu motor atual PulseAdvisor e a tua intuição pessoal. Podes opcionalmente importar a estrutura da tua carteira real.",
+      "cashEur": 0,
+      "positions": [
+        {
+          "symbol": "BCP.LS",
+          "name": "Millennium BCP",
+          "category": "acoes",
+          "currency": "EUR",
+          "qty": 96.285576,
+          "avgPrice": 1.0365,
+          "buyDate": "2026-12-17",
+          "stopPrice": 0.9723
+        },
+        {
+          "symbol": "GALP.LS",
+          "name": "Galp Energia",
+          "category": "acoes",
+          "currency": "EUR",
+          "qty": 5.432771,
+          "avgPrice": 18.37,
+          "buyDate": "2026-12-18",
+          "stopPrice": 17.3
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp.",
+          "category": "acoes",
+          "currency": "USD",
+          "qty": 0.236262,
+          "avgPrice": 452.15,
+          "buyDate": "2026-12-18",
+          "stopPrice": 413.47
+        },
+        {
+          "symbol": "JNJ",
+          "name": "Johnson & Johnson",
+          "category": "acoes",
+          "currency": "USD",
+          "qty": 0.420392,
+          "avgPrice": 254.11,
+          "buyDate": "2026-12-18",
+          "stopPrice": 239.05
+        },
+        {
+          "symbol": "KO",
+          "name": "The Coca-Cola Company",
+          "category": "acoes",
+          "currency": "USD",
+          "qty": 1.143991,
+          "avgPrice": 93.38,
+          "buyDate": "2026-12-18",
+          "stopPrice": 89.19
+        }
+      ],
+      "trades": [
+        {
+          "date": "2026-12-18T22:07:53.046Z",
+          "side": "COMPRA",
+          "symbol": "KO",
+          "qty": 1.143991,
+          "price": 93.38,
+          "amountEur": 100,
+          "pnlEur": 0,
+          "reason": "Decisão manual (O Meu Motor + Intuição)"
+        },
+        {
+          "date": "2026-12-18T22:05:48.166Z",
+          "side": "COMPRA",
+          "symbol": "JNJ",
+          "qty": 0.420392,
+          "price": 254.11,
+          "amountEur": 100,
+          "pnlEur": 0,
+          "reason": "Decisão manual (O Meu Motor + Intuição)"
+        },
+        {
+          "date": "2026-12-18T22:05:19.592Z",
+          "side": "COMPRA",
+          "symbol": "MSFT",
+          "qty": 0.236262,
+          "price": 452.15,
+          "amountEur": 100,
+          "pnlEur": 0,
+          "reason": "Decisão manual (O Meu Motor + Intuição)"
+        },
+        {
+          "date": "2026-12-18T21:15:47.737Z",
+          "side": "COMPRA",
+          "symbol": "GALP.LS",
+          "qty": 5.432771,
+          "price": 18.37,
+          "amountEur": 100,
+          "pnlEur": 0,
+          "reason": "Decisão manual (O Meu Motor + Intuição)"
+        },
+        {
+          "date": "2026-12-17T22:23:43.848Z",
+          "side": "COMPRA",
+          "symbol": "BCP.LS",
+          "qty": 96.285576,
+          "price": 1.0365,
+          "amountEur": 100,
+          "pnlEur": 0,
+          "reason": "Decisão manual (O Meu Motor + Intuição)"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "equityEur": 499.8
+        },
+        {
+          "date": "2026-12-18",
+          "equityEur": 500.35
+        },
+        {
+          "date": "2026-12-19",
+          "equityEur": 500.35
+        },
+        {
+          "date": "2026-12-21",
+          "equityEur": 502.62
+        }
+      ],
+      "winnerDate": null
+    },
+    "buffett": {
+      "id": "buffett",
+      "name": "Warren Buffett & Lynch",
+      "badge": "🏛️ Valor & Qualidade",
+      "philosophy": "Compra empresas sólidas com lucros consistentes (ROE > 15%), P/E razoável e segura para compostos de longo prazo.",
+      "cashEur": 275,
+      "positions": [
+        {
+          "symbol": "GC=F",
+          "name": "Ouro (Spot / Futuros)",
+          "category": "outros",
+          "currency": "USD",
+          "qty": 0.064756,
+          "avgPrice": 3714.2,
+          "buyDate": "2026-12-17",
+          "stopPrice": 3440.3
+        }
+      ],
+      "trades": [
+        {
+          "date": "2026-12-17T22:20:10.933Z",
+          "side": "COMPRA",
+          "symbol": "GC=F",
+          "qty": 0.064756,
+          "price": 3714.2,
+          "amountEur": 225,
+          "pnlEur": 0,
+          "reason": "Reserva histórica de valor contra inflação."
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "equityEur": 499.55
+        },
+        {
+          "date": "2026-12-18",
+          "equityEur": 497.36
+        },
+        {
+          "date": "2026-12-19",
+          "equityEur": 497.5
+        },
+        {
+          "date": "2026-12-21",
+          "equityEur": 494.89
+        }
+      ],
+      "winnerDate": null
+    },
+    "weinstein": {
+      "id": "weinstein",
+      "name": "Stan Weinstein",
+      "badge": "⚡ Momentum Estágio 2",
+      "philosophy": "Entra apenas em ativos fortes acima da SMA200 (Estágio 2) com momentum positivo e corta perdas rapidamente se quebrar o suporte.",
+      "cashEur": 0,
+      "positions": [
+        {
+          "symbol": "XEON.DE",
+          "name": "Xtrackers II EUR Overnight Rate (Liquidez)",
+          "category": "obrigacoes",
+          "currency": "EUR",
+          "qty": 1.485512,
+          "avgPrice": 151.16,
+          "buyDate": "2026-12-17",
+          "stopPrice": 151.09
+        },
+        {
+          "symbol": "SHY",
+          "name": "iShares 1-3 Year Treasury Bond",
+          "category": "obrigacoes",
+          "currency": "USD",
+          "qty": 1.625904,
+          "avgPrice": 81.36,
+          "buyDate": "2026-12-17",
+          "stopPrice": 80.94
+        },
+        {
+          "symbol": "VWCE.DE",
+          "name": "Vanguard FTSE All-World ETF (Acc)",
+          "category": "acoes",
+          "currency": "EUR",
+          "qty": 0.471645,
+          "avgPrice": 169.28,
+          "buyDate": "2026-12-18",
+          "stopPrice": 162.9
+        },
+        {
+          "symbol": "BRK-B",
+          "name": "Berkshire Hathaway B (Buffett)",
+          "category": "acoes",
+          "currency": "USD",
+          "qty": 0.131759,
+          "avgPrice": 577.67,
+          "buyDate": "2026-12-18",
+          "stopPrice": 555.65
+        }
+      ],
+      "trades": [
+        {
+          "date": "2026-12-18T21:10:25.822Z",
+          "side": "COMPRA",
+          "symbol": "BRK-B",
+          "qty": 0.131759,
+          "price": 577.67,
+          "amountEur": 71.25,
+          "pnlEur": 0,
+          "reason": "Estágio 2 (Avanço): tendência de alta institucional acima da SMA200."
+        },
+        {
+          "date": "2026-12-18T21:10:25.821Z",
+          "side": "COMPRA",
+          "symbol": "VWCE.DE",
+          "qty": 0.471645,
+          "price": 169.28,
+          "amountEur": 80,
+          "pnlEur": 0,
+          "reason": "Estágio 2 (Avanço): tendência de alta institucional acima da SMA200."
+        },
+        {
+          "date": "2026-12-17T22:20:10.934Z",
+          "side": "COMPRA",
+          "symbol": "SHY",
+          "qty": 1.625904,
+          "price": 81.36,
+          "amountEur": 123.75,
+          "pnlEur": 0,
+          "reason": "Estágio 2 (Avanço): tendência de alta institucional acima da SMA200."
+        },
+        {
+          "date": "2026-12-17T22:20:10.934Z",
+          "side": "COMPRA",
+          "symbol": "XEON.DE",
+          "qty": 1.485512,
+          "price": 151.16,
+          "amountEur": 225,
+          "pnlEur": 0,
+          "reason": "Estágio 2 (Avanço): tendência de alta institucional acima da SMA200."
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "equityEur": 499.3
+        },
+        {
+          "date": "2026-12-18",
+          "equityEur": 498.55
+        },
+        {
+          "date": "2026-12-19",
+          "equityEur": 497.19
+        },
+        {
+          "date": "2026-12-21",
+          "equityEur": 498.83
+        }
+      ],
+      "winnerDate": null
+    },
+    "marks": {
+      "id": "marks",
+      "name": "Howard Marks",
+      "badge": "🎯 Ciclo & Contrário",
+      "philosophy": "Compra quando o mercado está em pânico (RSI baixo / perto de mínimos de 52 semanas) e realiza lucros quando todos estão eufóricos.",
+      "cashEur": 0,
+      "positions": [
+        {
+          "symbol": "BTC",
+          "name": "Bitcoin",
+          "category": "cripto",
+          "currency": "USD",
+          "qty": 0.005251,
+          "avgPrice": 45805.73,
+          "buyDate": "2026-12-17",
+          "stopPrice": 36996.76
+        },
+        {
+          "symbol": "SOL",
+          "name": "Solana",
+          "category": "cripto",
+          "currency": "USD",
+          "qty": 2.298984,
+          "avgPrice": 57.54,
+          "buyDate": "2026-12-17",
+          "stopPrice": 45.75
+        },
+        {
+          "symbol": "RENDER",
+          "name": "Render Network",
+          "category": "cripto",
+          "currency": "USD",
+          "qty": 81.468766,
+          "avgPrice": 1.049,
+          "buyDate": "2026-12-18",
+          "stopPrice": 0.8209
+        },
+        {
+          "symbol": "JNJ",
+          "name": "Johnson & Johnson",
+          "category": "acoes",
+          "currency": "USD",
+          "qty": 0.299565,
+          "avgPrice": 254.08,
+          "buyDate": "2026-12-18",
+          "stopPrice": 239.02
+        }
+      ],
+      "trades": [
+        {
+          "date": "2026-12-18T21:10:25.822Z",
+          "side": "COMPRA",
+          "symbol": "JNJ",
+          "qty": 0.299565,
+          "price": 254.08,
+          "amountEur": 71.25,
+          "pnlEur": 0,
+          "reason": "Posição equilibrada no ciclo anual (64%)."
+        },
+        {
+          "date": "2026-12-18T21:10:25.822Z",
+          "side": "COMPRA",
+          "symbol": "RENDER",
+          "qty": 81.468766,
+          "price": 1.049,
+          "amountEur": 80,
+          "pnlEur": 0,
+          "reason": "Desconto de ciclo (7% do intervalo anual) com pessimismo excessivo."
+        },
+        {
+          "date": "2026-12-17T22:20:10.934Z",
+          "side": "COMPRA",
+          "symbol": "SOL",
+          "qty": 2.298984,
+          "price": 57.54,
+          "amountEur": 123.75,
+          "pnlEur": 0,
+          "reason": "Desconto de ciclo (5% do intervalo anual) com pessimismo excessivo."
+        },
+        {
+          "date": "2026-12-17T22:20:10.934Z",
+          "side": "COMPRA",
+          "symbol": "BTC",
+          "qty": 0.005251,
+          "price": 45805.73,
+          "amountEur": 225,
+          "pnlEur": 0,
+          "reason": "Desconto de ciclo (6% do intervalo anual) com pessimismo excessivo."
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "equityEur": 498.58
+        },
+        {
+          "date": "2026-12-18",
+          "equityEur": 503.59
+        },
+        {
+          "date": "2026-12-19",
+          "equityEur": 515.88
+        },
+        {
+          "date": "2026-12-21",
+          "equityEur": 492.03
+        }
+      ],
+      "winnerDate": null
+    },
+    "dalio": {
+      "id": "dalio",
+      "name": "Ray Dalio (All Weather)",
+      "badge": "⚖️ Equilíbrio & Macro",
+      "philosophy": "Diversifica entre Ações, Obrigações e Ouro consoante o Clima Macro (Céu Limpo vs Tempestade) para crescer sem quedas bruscas.",
+      "cashEur": 0,
+      "positions": [
+        {
+          "symbol": "EUNA.DE",
+          "name": "iShares Global Aggregate Bond EUR",
+          "category": "obrigacoes",
+          "currency": "EUR",
+          "qty": 45.759292,
+          "avgPrice": 4.9072,
+          "buyDate": "2026-12-17",
+          "stopPrice": 4.8712
+        },
+        {
+          "symbol": "XEON.DE",
+          "name": "Xtrackers II EUR Overnight Rate (Liquidez)",
+          "category": "obrigacoes",
+          "currency": "EUR",
+          "qty": 0.817032,
+          "avgPrice": 151.16,
+          "buyDate": "2026-12-17",
+          "stopPrice": 151.06
+        },
+        {
+          "symbol": "TLT",
+          "name": "iShares 20+ Year Treasury Bond",
+          "category": "obrigacoes",
+          "currency": "USD",
+          "qty": 1.063738,
+          "avgPrice": 80.34,
+          "buyDate": "2026-12-18",
+          "stopPrice": 78.73
+        },
+        {
+          "symbol": "SHY",
+          "name": "iShares 1-3 Year Treasury Bond",
+          "category": "obrigacoes",
+          "currency": "USD",
+          "qty": 0.938398,
+          "avgPrice": 81.11,
+          "buyDate": "2026-12-18",
+          "stopPrice": 80.68
+        }
+      ],
+      "trades": [
+        {
+          "date": "2026-12-18T21:10:25.822Z",
+          "side": "COMPRA",
+          "symbol": "SHY",
+          "qty": 0.938398,
+          "price": 81.11,
+          "amountEur": 71.25,
+          "pnlEur": 0,
+          "reason": "Clima global: ⛈️ Tempestade (Modo Defesa) · Volatilidade diária (ATR): 0.3%."
+        },
+        {
+          "date": "2026-12-18T21:10:25.822Z",
+          "side": "COMPRA",
+          "symbol": "TLT",
+          "qty": 1.063738,
+          "price": 80.34,
+          "amountEur": 80,
+          "pnlEur": 0,
+          "reason": "Clima global: ⛈️ Tempestade (Modo Defesa) · Volatilidade diária (ATR): 1.0%."
+        },
+        {
+          "date": "2026-12-17T22:20:10.934Z",
+          "side": "COMPRA",
+          "symbol": "XEON.DE",
+          "qty": 0.817032,
+          "price": 151.16,
+          "amountEur": 123.75,
+          "pnlEur": 0,
+          "reason": "Clima global: ⛈️ Tempestade (Modo Defesa) · Volatilidade diária (ATR): 0.0%."
+        },
+        {
+          "date": "2026-12-17T22:20:10.934Z",
+          "side": "COMPRA",
+          "symbol": "EUNA.DE",
+          "qty": 45.759292,
+          "price": 4.9072,
+          "amountEur": 225,
+          "pnlEur": 0,
+          "reason": "Clima global: ⛈️ Tempestade (Modo Defesa) · Volatilidade diária (ATR): 0.4%."
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "equityEur": 499.3
+        },
+        {
+          "date": "2026-12-18",
+          "equityEur": 498.93
+        },
+        {
+          "date": "2026-12-19",
+          "equityEur": 499
+        },
+        {
+          "date": "2026-12-21",
+          "equityEur": 498.34
+        }
+      ],
+      "winnerDate": null
+    }
+  }
+}
